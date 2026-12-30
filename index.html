@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanaught-Builder</title>
+<style>
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --ink:#142033; --ink2:#52617a; --line:#d9e0ea; --accent:#1f5fbf; --accent-bg:#e3edfb;
+  --good:#2f7a35; --warn:#a56a00;
+  --leicht:#e3f1df;--leicht-ink:#2f7a35;--mittel:#fff5d6;--mittel-ink:#a56a00;--schwer:#fadede;--schwer-ink:#b23a37;
+  --font-d:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif; --font-b:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1520; --panel:#172131; --ink:#e8eef8; --ink2:#9fb0c8; --line:#2a384d; --accent:#6aa5ff; --accent-bg:#1c2f4d; --good:#7ad08a; --warn:#f0c25a; --leicht:#1f3a27;--leicht-ink:#3f9a4f;--mittel:#3d3418;--mittel-ink:#b8820d;--schwer:#432225;--schwer-ink:#c9474a; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:14px;line-height:1.35}
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 28px}
+h1{font-family:var(--font-d);font-size:26px;margin:0 0 2px;font-weight:700}
+.sub{color:var(--ink2);font-size:13px;margin-bottom:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.card h2{margin:0 0 6px;font-family:var(--font-d);font-size:19px;font-weight:700}
+.hint{color:var(--ink2);font-size:12px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 9px;min-height:32px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.chip .dots{font-size:8px;letter-spacing:0;color:var(--ink2);display:inline-block;width:30px;text-align:left;white-space:nowrap}
+.chip[data-w="1"],.chip[data-w="2"],.chip[data-w="3"],.chip[data-w="4"]{background:var(--accent-bg);border-color:var(--accent)}
+.chip[data-w="1"] .dots,.chip[data-w="2"] .dots,.chip[data-w="3"] .dots,.chip[data-w="4"] .dots{color:var(--accent)}
+.chip .pct{display:inline-block;width:53px;text-align:right;font-variant-numeric:tabular-nums;font-size:11px;color:var(--accent)}
+.chip{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.chip.exp{align-self:center;font-size:5.5px;min-height:13px;padding:0 4px;gap:2px;color:var(--ink2)}
+.chip.exp .dots{font-size:3.5px;width:14px}
+.expcap{flex-basis:100%;font-size:9px;color:var(--ink2);margin:2px 0 -2px 4px}
+.expw{display:inline-flex;align-items:center;gap:2px;font-size:5.5px;color:var(--ink2);align-self:center}
+.expw select{font-size:5.5px;min-height:13px;padding:0 1px;border-radius:3px}
+.exphint{flex-basis:100%;font-size:5.5px;color:var(--ink2);margin-top:-2px}
+.expbr{font-size:14px;font-weight:200;color:var(--ink2);align-self:center;line-height:1;padding:0 1px}
+.chip small{color:var(--ink2);font-weight:400}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tiles .tile{margin-bottom:0;min-width:0}
+.tile h2{font-size:16px}
+.tile label{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-bottom:8px;font-size:13px}
+.tile select{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.row label{display:inline-flex;align-items:center;gap:6px;min-height:30px}
+select,input[type=number]{font:inherit;font-size:14px;padding:4px 8px;min-height:32px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+input[type=number]{width:110px}
+input[type=checkbox]{width:16px;height:16px;margin:0}
+button.go{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:8px;background:var(--accent);color:#fff;padding:8px 18px;min-height:38px}
+:root[data-theme="dark"] button.go,@media (prefers-color-scheme:dark){button.go{color:#0f1520}}
+button.small{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:3px 9px;min-height:28px}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;align-items:start}
+.bgrid>label{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:0}
+.bgrid select{width:100%}
+.setsum{cursor:pointer;font-size:12px;white-space:nowrap;padding:4px 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.setsum::before{content:'▸ ';color:var(--ink2)}
+.setsum.open::before{content:'▾ '}
+.setbody{grid-column:1/-1}
+.setbody[hidden]{display:none}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;margin-top:6px}
+.setgrid label{display:flex;align-items:center;gap:6px;min-height:26px;font-size:13px}
+.status{color:var(--ink2);font-size:13px;margin:8px 0}
+.bsel{display:block;font:inherit;font-size:14px;background:none;color:inherit;border:1px solid transparent;border-radius:6px;padding:4px 8px;margin:1px 0;min-height:32px;text-align:left;cursor:pointer;touch-action:manipulation}
+.bsel small{color:var(--ink2)}
+.bsel.on{border-color:var(--cc);background:var(--bg);font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{flex:1;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 6px;min-height:40px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.res{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}
+.res .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.res .rank{font-family:var(--font-d);font-size:22px;font-weight:700;color:var(--accent)}
+.res .score{margin-left:auto;font-family:var(--font-d);font-size:22px;font-weight:700}
+.res .score small{font-size:12px;color:var(--ink2);font-family:var(--font-b);font-weight:500}
+.res.Leicht{--cc:var(--leicht-ink);border-left:8px solid var(--leicht-ink)}
+.res.Mittel{--cc:var(--mittel-ink);border-left:8px solid var(--mittel-ink)}
+.res.Schwer{--cc:var(--schwer-ink);border-left:8px solid var(--schwer-ink)}
+.cls{font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;color:#fff}
+.cls.Leicht{background:var(--leicht-ink)}.cls.Mittel{background:var(--mittel-ink)}.cls.Schwer{background:var(--schwer-ink)}
+.res .stat{background:var(--panel)}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 10px;margin:6px 0 8px}
+.parts div{font-size:13px}
+.parts b{display:block;font-size:11px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px 8px}
+.stat{border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:11px;color:var(--ink2)}
+.stat b{font-size:15px}
+.stat.goal{background:var(--accent-bg);border-color:var(--accent)}
+.radar{display:block;margin:6px auto 0;max-width:380px;width:100%;height:auto}
+.radarcap{color:var(--ink2);font-size:11px;text-align:center;margin:0}
+.armrule{margin:0;font-size:13px;border:2px solid var(--accent);background:var(--accent-bg);border-radius:6px;padding:6px 8px}
+#tileSlot .tile{margin-bottom:8px}
+.foot{color:var(--ink2);font-size:12px;margin-top:12px}
+.foot li{margin:2px 0}
+.wrap{position:relative}
+.how{color:#c62828;font-size:11px;line-height:1.4;margin:14px 0 0}
+.how b{display:block}
+.how p{margin:0 0 8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .how{color:#ff8a80}}
+:root[data-theme="dark"] .how{color:#ff8a80}
+@media (min-width:1240px){.how{position:absolute;left:100%;top:64px;margin:0;width:calc((100vw - 960px)/2 - 16px);max-width:260px}}
+.cols{display:flex;flex-direction:column}
+.man{margin-bottom:10px}
+.man summary{font-size:16px}
+.mangrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0}
+.mangrid label{display:flex;flex-direction:column;gap:2px;font-size:12px;min-width:0}
+.mangrid select{width:100%}
+.mangrid .full{grid-column:1/-1}
+.man .res{margin:0}
+@media (min-width:860px){.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.cols>#results{grid-column:1;grid-row:1}
+.cols>.man{grid-column:2;grid-row:1;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<noscript><div class="card" style="border-color:#c33;color:#c33"><b>Diese Seite braucht JavaScript.</b> In der Drive-Vorschau funktioniert sie nicht. Bitte die Datei herunterladen und im Browser öffnen, oder den Claude-Artefakt-Link benutzen.</div></noscript>
+<h1>Mechanaught-Builder</h1>
+<div class="sub">Ziele antippen: 1 bis 4 Gewichtspunkte, 5. Tipp = aus. Es gibt drei Seiten mit je 10 Ergebnissen: Seite 1 rechnet die Gewichtspunkte als Gewicht (1, 3, 9, 27) in einem Gesamtscore, Seite 2 wertet strikt nach Gewichtspunkten (mehr Gewichtspunkte schlagen immer weniger Gewichtspunkte), Seite 3 rechnet wie Seite 1, lässt aber jedes Ziel ab „Close enough“ als voll erfüllt zählen.</div>
+
+<div class="card">
+  <h2>Ziele</h2>
+  <p class="hint">Verleihe Gewichtspunkte nach deinen Prioritäten</p>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="card">
+  <h2>Einstellungen</h2>
+  <div class="bgrid">
+    <label>Booster
+      <select id="selBoost"></select>
+    </label>
+    <label>Min. MPU
+      <select id="minMpu"><option value="0">egal</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+    </label>
+    <label>Min. EN Required höchstens
+  <select id="maxMinEn"><option value="0">egal</option><option value="437">437</option><option value="605">605</option><option value="773">773</option></select>
+  </label>
+  <div id="setSum" class="setsum" role="button" tabindex="0">Sets erlauben</div>
+    <div id="setBody" class="setbody" hidden>
+      <div class="row" style="margin:6px 0 2px"><button class="small" id="allOn">alle</button><button class="small" id="allOff">keine</button></div>
+      <div class="setgrid" id="setgrid"></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label>Unterschiedliche Teile
+      <select id="selDiv"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>
+    </label>
+  </div>
+  <p class="hint" style="margin:4px 0 0">Gilt für die normale Rangliste: wie viele Teile sich bei jedem Ergebnis unterscheiden müssen.</p>
+  <div class="row"><label><input type="checkbox" id="chkW"> Pinkett-Waffen mitrechnen (+23.000 Gewicht)</label></div>
+</div>
+
+<div class="tiles" style="display:none">
+  <div class="card tile" id="tile2">
+    <h2>Seite 2</h2>
+    <label>Toleranz
+      <select id="selTol"><option value="1">1 %</option><option value="2" selected>2 %</option><option value="5">5 %</option></select>
+    </label>
+    <p class="hint">Wie viel schlechter als der beste Wert noch als gleich gut zählt. Gilt der Reihe nach für alle angetippten Gewichtspunkte außer den niedrigsten.</p>
+  </div>
+  <div class="card tile" id="tile3">
+    <h2>Seite 3</h2>
+    <label>Close enough ab
+      <select id="selGut"><option value="98">98 %</option><option value="95" selected>95 %</option><option value="90">90 %</option><option value="80">80 %</option></select>
+    </label>
+    <p class="hint">Bestimmt, welche Builds close enough am besten Ergebnis sind.</p>
+    <label>Teile-Limit
+      <select id="selLim"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+    </label>
+    <p class="hint">(So oft darf dasselbe Teil wiederholt vorkommen.)</p>
+    <p class="armrule"><b>Feste Regel:</b> Jeder Arm kommt in max. 2 Builds vor.</p>
+  </div>
+</div>
+
+<div class="row" style="margin-bottom:6px">
+  <button class="go" id="go">Beste Builds suchen</button>
+  <span class="status" id="status"></span>
+</div>
+<div class="cols">
+<details class="card man" id="man">
+ <summary>Tweak Your Bot</summary>
+ <p class="hint" style="margin:4px 0 0">Platz 1 wird automatisch geladen. Tausche einzelne Teile und sieh, wie sich die Werte ändern.</p>
+ <div class="mangrid">
+  <label class="full">Komplettes Set laden<select id="mSet"></select></label>
+  <label>Kopf<select id="mH"></select></label>
+  <label>Core<select id="mC"></select></label>
+  <label>Arme<select id="mA"></select></label>
+  <label>Beine<select id="mL"></select></label>
+  <label class="full">Booster<select id="mB"></select></label>
+ </div>
+ <div id="manOut"></div>
+</details>
+<div id="results"></div>
+</div>
+
+<aside class="how">
+  <p><b>So wählt der Rechner die Arme</b>Arm-Werte = Marksman, Max Heat, Cooldown</p>
+  <p><b>1. Nur Marksman als Arm-Wert, plus andere Werte</b>Je mehr Gewichtspunkte Marksman im Vergleich hat, desto höher der Marksman-Wert, den die Arme mindestens brauchen. Davon gewinnt der Arm mit den besten anderen Werten.</p>
+  <p><b>2. Nur Max Heat oder Cooldown als Arm-Wert, plus andere Werte</b>Der Arm-Wert wird mit deinen anderen Werten nach Gewichtspunkten verrechnet.</p>
+  <p><b>3. Mehrere Arm-Werte mit gleichen Gewichtspunkten</b>Gesucht wird ein ausgeglichener Arm. Andere angeklickte Werte werden mit verrechnet.</p>
+  <p><b>4. Mehrere Arm-Werte mit ungleichen Gewichtspunkten</b>Der Arm-Wert mit den meisten Gewichtspunkten zählt am meisten. Andere angeklickte Werte werden mit verrechnet.</p>
+ <p><b>Core-Regel</b>Hat ein Core Min. EN Required ab 774, kannst du einen Alternativ-Core mit höchstens 605 antippen: den, der am nächsten an deinen Gewichtspunkten liegt. Die anderen Teile bleiben gleich.</p>
+</aside>
+
+<ul class="foot">
+  <li><b>Move Speed ist eine Näherung</b> (angepasst an 82 Messungen, im Schnitt ca. 1,6 daneben, höchstens ca. 4,6). Mit „Pinkett-Waffen“ gilt sie für Pinkett-Waffen, sonst ohne Waffen.</li>
+</ul>
+</div>
+<script>
+const DATA={"sets":["Pinkett","Mekhi","Frontliner","Rushnik","Trooper","Boomrocker","Stallion","Stark","Haskell","Davenstar","Jaywalker","Scootwing","Hellfire","Bastion","Zeeker","Blitzker","Spazmok","Ballistika","Hellbent Butcher","Aero Bolt","Sidewinder","Vigilant","Centurion","Vindicator","Guardian","Valkyrie","Luciferiel","Aerene","Gamma Ray","Sting X","Big Mammoth"],"kopf":[[4580,160,296,1050,1,1450,51],[4430,160,568,960,2,1360,45],[5096,195,512,1110,1,1200,77],[4428,165,496,1410,1,1520,109],[5099,170,152,1200,2,1680,115],[6096,210,264,960,2,1160,102],[4423,160,232,1400,2,1480,102],[5091,185,368,1300,2,1520,115],[6093,226,1584,1630,3,1300,58],[5087,224,656,1700,2,1350,102],[4260,243,480,2495,2,1650,78],[4421,182,640,1635,3,1600,128],[4419,194,616,2360,3,1700,115],[5086,420,152,1825,2,1450,166],[4360,225,450,2400,2,1850,122],[6083,231,384,1825,4,1550,166],[4250,205,928,2560,4,1720,83],[5080,267,440,1635,2,1900,147],[6081,277,1008,2000,4,1650,172],[4100,160,225,2150,2,1800,85],[5000,225,485,2400,4,1900,110],[6380,300,1308,2660,3,1750,180],[4350,180,355,2275,3,1850,92],[5321,240,698,2450,4,1900,100],[5600,275,968,2550,3,1950,138],[4000,170,250,2200,2,1950,87],[4800,220,550,2450,3,2050,107],[5250,250,880,2600,4,1900,153],[4300,170,300,2000,2,1700,80],[4955,235,455,2250,3,1900,105],[5300,280,930,2300,3,2200,130]],"core":[[22750,850,5350,2100,400,695],[22160,800,5310,2150,314,598],[25493,854,6630,2147,269,558],[22162,832,5430,2286,448,681],[25492,900,6510,2200,550,710],[30497,942,8070,2261,358,561],[22151,732,5070,2216,538,708],[25486,885,6870,2366,762,670],[30488,969,5190,2419,582,596],[25481,1258,6630,2594,896,630],[21860,965,4855,2972,388,644],[22142,920,5190,2508,762,625],[22146,1258,4710,2455,806,630],[25477,977,6390,2506,582,723],[23851,980,5350,2764,672,737],[30470,1124,7950,2778,403,739],[22136,960,5190,2283,851,863],[25468,1018,7230,3025,717,712],[35468,1335,8790,3126,941,695],[21260,780,4980,2800,650,829],[25890,1150,7450,3120,725,730],[38625,1550,9200,3250,900,694],[22000,920,6015,2900,680,788],[27480,1200,7850,3000,750,743],[33520,1350,8358,3100,790,709],[20580,810,4825,2700,600,842],[23650,1110,6310,2850,680,787],[31450,1400,8208,3000,800,747],[20800,850,5650,2800,650,830],[25200,1180,7200,3000,750,745],[35000,1450,8500,3150,850,713]],"arme":[[13890,480,2600,110,30,10,80],[13298,450,2486,102,39,14,77],[15296,481,3430,155,26,7,102],[13295,466,2702,110,28,19,83],[15297,500,3910,130,32,25,96],[18295,532,4902,127,30,12,83],[13290,359,2486,109,40,5,70],[15291,550,4222,162,25,12,96],[18293,640,4854,137,32,22,102],[15287,621,4630,134,52,10,160],[14550,588,4734,176,30,19,141],[13288,517,2726,172,25,24,141],[13287,553,3350,155,36,14,109],[15285,572,4534,141,30,34,96],[14103,517,2885,148,32,31,115],[18283,590,4926,158,33,43,90],[13282,517,2654,137,51,19,134],[15281,617,3934,189,32,31,154],[20280,659,5878,144,29,55,122],[12210,450,2410,105,47,28,95],[15000,650,3815,181,36,31,135],[22570,750,6012,172,31,50,129],[13120,550,3115,137,42,29,110],[17055,670,4355,185,34,35,125],[19144,690,5229,189,30,42,145],[12000,500,2300,120,48,25,100],[15800,600,3510,175,38,32,130],[20880,780,5560,183,32,30,120],[12600,500,2800,130,40,30,86],[15310,680,4000,185,35,33,130],[20000,710,6000,175,28,46,124]],"beine":[[20613,620,5900,465,195000,66000,35],[19994,600,4420,601,60000,48000,45],[21493,650,5660,453,195000,67200,50],[19992,665,4420,600,60000,52857,43],[21496,650,6140,457,195000,64000,50],[22995,818,7020,415,390000,70400,146],[19985,565,4420,603,60000,54400,47],[21487,685,5780,460,195000,64000,30],[22988,765,7020,417,390000,67200,39],[21481,748,5660,462,195000,64000,50],[22975,701,6120,610,60000,92800,43],[19976,677,4540,609,60000,73600,25],[19981,738,4300,608,60000,60800,35],[21476,774,5660,461,195000,80000,28],[21553,664,4180,611,60000,80000,20],[22972,811,6900,426,390000,76800,50],[19970,645,4540,613,60000,92800,15],[21469,763,5780,464,195000,112000,33],[25018,878,8900,425,390000,89600,50],[18665,550,4210,620,62000,93300,23],[21230,800,5810,480,198000,115000,42],[26208,900,9000,410,420000,90000,75],[19392,650,4620,590,73000,94500,28],[22699,820,5900,469,215000,110000,30],[24550,865,7380,440,350000,90500,51],[19000,600,4380,600,70000,95000,25],[21545,830,5500,470,195000,110000,45],[24511,880,8500,425,380000,90000,75],[19000,620,4350,600,70000,93300,20],[22000,835,6000,473,200000,114000,38],[25650,880,8000,420,400000,90000,50]],"boost":[["Missile Launcher",5120,81,1620,44,445,351,237],["Dispenser",5090,83,1420,30,501,320,240],["Sentinel",5050,78,1530,40,515,390,290],["Sonic Boomer",5030,78,1230,55,533,386,247],["Cyclone",4980,60,1150,43,538,375,240],["Maverick",5180,95,1580,45,518,330,240],["Flanker",5100,70,1265,48,510,355,240],["Prowler",5100,90,1480,38,500,315,240],["Drift Tail",5396,250,1765,53,468,390,275],["Steel Heart",4850,65,1050,40,520,370,240],["Legionnaire Wing",4900,85,1150,32,495,330,260],["Tonei Boomer",4998,320,1310,58,462,401,287],["Strike Force",5450,130,1750,44,490,375,240],["Argus",5300,180,1700,58,485,355,265]],"move":{"a":1.04108,"k":0.024811,"rl":0.20599,"o1":-11.985,"o2":-106.74,"p":0.74368},"base":{"hp":450,"move":20,"mark":25,"wW":23000,"wS":1666,"wR":-12}};
+const M=[ // id,label,dir(+1 mehr / -1 weniger),Hinweis
+ ['move','Move Speed','≈',1],['hp','HP','',1],['en','EN','',1],['rec','EN Recovery','',1],['sp','SP','',1],
+ ['scan','Scan Range','',1],['mark','Marksmanship','',1],['heat','Max Heat','',1],['cd','Cooldown Rate','',1],
+ ['dash','Dash Output','',1],['weight','Weight','niedrig',-1],['size','Size','klein',-1]
+];
+const EXP=new Set(['dash','weight','size']); // ganz unten, in Klammern, nur für experimentelle Builds
+const NM=M.length, IDX={}; M.forEach((m,i)=>IDX[m[0]]=i);
+const MV=IDX.move;
+const nS=DATA.sets.length, nB=DATA.boost.length;
+const goals=new Array(NM).fill(0);
+const WT=[0,1,3,9,27]; // Seite 1: Gewicht je Punktzahl
+// ---------- Teile-Vektoren (ohne Move) ----------
+// Reihenfolge: nur additive Metriken; Move wird separat berechnet
+function vecHead(h){const k=DATA.kopf[h];const v=new Float64Array(NM);
+  v[IDX.hp]=k[1];v[IDX.sp]=k[3];v[IDX.scan]=k[5];v[IDX.weight]=k[0];v[IDX.size]=k[2];v[IDX.rec]=-k[6];return v;}
+function vecCore(c){const k=DATA.core[c];const v=new Float64Array(NM);
+  v[IDX.hp]=k[1];v[IDX.en]=k[3];v[IDX.rec]=k[5];v[IDX.weight]=k[0];v[IDX.size]=k[2];return v;}
+function vecArms(a){const k=DATA.arme[a];const v=new Float64Array(NM);
+  v[IDX.hp]=k[1];v[IDX.heat]=k[3]||0;v[IDX.cd]=k[4]||0;v[IDX.mark]=k[5]||0;v[IDX.weight]=k[0];v[IDX.size]=k[2];v[IDX.rec]=-k[6];return v;}
+function vecLegs(l){const k=DATA.beine[l];const v=new Float64Array(NM);
+  v[IDX.hp]=k[1];v[IDX.weight]=k[0];v[IDX.size]=k[2];v[IDX.rec]=-k[6];return v;}
+function vecBoost(b){const k=DATA.boost[b];const v=new Float64Array(NM);
+  v[IDX.hp]=k[2];v[IDX.dash]=k[5];v[IDX.weight]=k[1];v[IDX.size]=k[3];v[IDX.rec]=-k[4];return v;}
+function armsComplete(a){const k=DATA.arme[a];return k[3]!=null&&k[4]!=null&&k[5]!=null;}
+const VH=[...Array(nS).keys()].map(vecHead),VC=[...Array(nS).keys()].map(vecCore),VA=[...Array(nS).keys()].map(vecArms),VL=[...Array(nS).keys()].map(vecLegs),VB=[...Array(nB).keys()].map(vecBoost);
+function baseVec(useW){const v=new Float64Array(NM);v[IDX.hp]=DATA.base.hp;v[IDX.mark]=DATA.base.mark;
+  if(useW){v[IDX.weight]=DATA.base.wW;v[IDX.size]=DATA.base.wS;v[IDX.rec]=DATA.base.wR;}return v;}
+// ---------- Move-Näherung ----------
+function moveOf(legs,wOther,useW){const P=DATA.move,k=DATA.beine[legs];
+  const off=useW?P.o2:(P.o1+DATA.base.move);
+  return k[3]*(P.a-P.k*(P.rl*k[0]+wOther)/Math.pow(k[4],P.p))+off;}
+// ---------- Auswertung eines Builds ----------
+function evaluate(h,c,a,l,b,useW){
+  const v=new Float64Array(NM),bv=baseVec(useW);
+  for(let m=0;m<NM;m++)v[m]=VH[h][m]+VC[c][m]+VA[a][m]+VL[l][m]+VB[b][m]+bv[m];
+  const wOther=DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+DATA.boost[b][1];
+  v[MV]=moveOf(l,wOther,useW);
+  return v;
+}
+// ---------- Grenzen für die Normierung ----------
+function bounds(useW,armOK,setOK){
+  const lo=new Float64Array(NM),hi=new Float64Array(NM);
+  const slots=[[VH,setOK],[VC,setOK],[VA,setOK],[VL,setOK],[VB,null]];
+  const bv=baseVec(useW);
+  for(let m=0;m<NM;m++){if(m===MV)continue;let l=bv[m],h=bv[m];
+    for(const [arr,ok] of slots){let mn=Infinity,mx=-Infinity;
+      for(let i=0;i<arr.length;i++){if(ok&&!ok[i])continue;if(arr===VA&&!armOK[i])continue;const x=arr[i][m];if(x<mn)mn=x;if(x>mx)mx=x;}
+      l+=mn;h+=mx;}
+    lo[m]=l;hi[m]=h;}
+  // Move: echtes Minimum und Maximum aller baubaren Kombinationen
+  let mn=Infinity,mx=-Infinity;const bws=DATA.boost.map(x=>x[1]),bwMin=Math.min(...bws),bwMax=Math.max(...bws);
+  for(let h=0;h<nS;h++)for(let c=0;c<nS;c++){const w1=DATA.kopf[h][0]+DATA.core[c][0];
+    for(let a=0;a<nS;a++)for(let l=0;l<nS;l++){const w=w1+DATA.arme[a][0],mvLo=moveOf(l,w+bwMax,useW),mvHi=moveOf(l,w+bwMin,useW);if(mvLo<mn)mn=mvLo;if(mvHi>mx)mx=mvHi;}}
+  lo[MV]=mn;hi[MV]=mx;
+  return {lo,hi};
+}
+// ---------- Booster-Regel (nur bei „alle Booster“) ----------
+// Gewicht ohne Booster: leicht < LIM1 <= mittel < LIM2 <= schwer
+const LIM1=61764,LIM2=75182,CYC_W=59800,CYC_EN=2800;
+const BI=n=>DATA.boost.findIndex(x=>x[0]===n);
+const frameWeight=(h,c,a,l)=>DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+DATA.beine[l][0];
+// leicht: Maverick, mittel: Argus, schwer: -1 (frei nach den Zielen)
+const stdBoost=w=>w<LIM1?BI('Maverick'):(w<LIM2?BI('Argus'):-1);
+const boostAllowed=(w,b)=>{const s=stdBoost(w);return s<0||s===b;};
+function boostChoice(h,c,a,l){const w=frameWeight(h,c,a,l),s=stdBoost(w);if(s<0)return null;
+  const alt=w<LIM1?((w<=CYC_W&&DATA.core[c][3]>=CYC_EN)?BI('Cyclone'):BI('Flanker')):BI('Maverick');
+  return [s,alt];}
+// ---------- Suche ----------
+// Punkte = Rangfolge: Ziele mit mehr Punkten schlagen Ziele mit weniger Punkten immer (innerhalb einer Toleranz).
+// Innerhalb einer Punktstufe zählen alle Ziele gleich (Durchschnitt, jedes Ziel von 0 bis 100 % seiner Spanne).
+const ARM_MAX=2; // feste Regel: jeder Arm in höchstens 2 Builds
+// Min. EN Required hängt nur am Core (DATA.core[c][4])
+const coreFits=(c,max)=>!max||DATA.core[c][4]<=max;
+// Core-Regel: ab CORE_BAD wird ein Alternativ-Core mit höchstens CORE_ALT angeboten.
+// Auswahl nach den Gewichtspunkten (wie Seite 1: 1, 3, 9, 27); Kopf, Arme, Beine, Booster bleiben. Gleichstand: niedrigeres Min. EN Required.
+const CORE_BAD=774,CORE_ALT=605,CB={};
+function altCore(r,h,c,a,l,b){
+ if(DATA.core[c][4]<CORE_BAD)return null;
+ const {lo,hi}=CB[r.useW]||(CB[r.useW]=bounds(r.useW,[...Array(nS).keys()].map(x=>armsComplete(x)),null));
+ let best=null,bs=-Infinity;
+ for(let x=0;x<nS;x++){
+  if(DATA.core[x][4]>CORE_ALT||!r.setOK[x]||!coreFits(x,r.maxMinEn))continue;
+  const w=frameWeight(h,x,a,l)+DATA.boost[b][1]+(r.useW?DATA.base.wW:0);
+  if((r.maxW&&w>r.maxW)||w<r.minW)continue;
+  const v=evaluate(h,x,a,l,b,r.useW);let sc=0;
+  r.goals.forEach((g,m)=>{if(g>0)sc+=WT[g]*M[m][3]*(v[m]-(M[m][3]>0?lo[m]:hi[m]))/Math.max(hi[m]-lo[m],1e-9);});
+  if(sc>bs+1e-9||(Math.abs(sc-bs)<=1e-9&&DATA.core[x][4]<DATA.core[best][4])){bs=sc;best=x;}
+ }
+ return best;
+}
+function search(opts){
+  if(armOnly())return armSearch(opts);
+  if([IDX.mark,IDX.heat,IDX.cd].some(m=>goals[m]>0))return mixSearch(opts);
+  return rankSearch(opts);
+}
+function rankSearch(opts){
+  const {useW,maxW,boostIdx,setOK}=opts;const minW=opts.minW||0;const minMpu=opts.minMpu||0;const tol=opts.tol||2;
+  const need=goals.map(g=>g>0);
+  const needArms=need[IDX.heat]||need[IDX.cd]||need[IDX.mark];
+  const armOK=[...Array(nS).keys()].map(a=>(!needArms||armsComplete(a)));
+  const {lo,hi}=bounds(useW,armOK,null); // Skala immer aus allen Sets, unabhängig von „Sets erlauben“
+  const bv=baseVec(useW);
+  const weighted=opts.mode==='weighted';
+  const plateau=opts.mode==='plateau';const actv=[];goals.forEach((g,m)=>{if(g>0)actv.push(m);});
+  const strict=opts.mode==='rank',perGoal=plateau||strict;
+  const levels=perGoal?actv:(weighted?[1]:[...new Set(goals.filter(g=>g>0))].sort((x,y)=>y-x));const NT=levels.length;
+  const tierOf=goals.map((g,m)=>g>0?(perGoal?actv.indexOf(m):0):-1);
+  const wgt=goals.map(g=>g>0?(weighted?WT[g]:1):0);
+  const cnt=new Array(NT).fill(0);goals.forEach((g,m)=>{if(tierOf[m]>=0)cnt[tierOf[m]]+=wgt[m];});
+  const coefT=[...Array(NT)].map(()=>new Float64Array(NM)),ref=new Float64Array(NM),KT=new Float64Array(NT);
+  for(let m=0;m<NM;m++){const t=tierOf[m];if(t<0)continue;const dir=M[m][3];const rg=Math.max(hi[m]-lo[m],1e-9);
+    coefT[t][m]=100*dir*wgt[m]/(rg*cnt[t]);ref[m]=dir>0?lo[m]:hi[m];if(m!==MV)KT[t]+=coefT[t][m]*(bv[m]-ref[m]);}
+  const dotT=(v)=>{const r=new Float64Array(NT);for(let m=0;m<NM;m++){const t=tierOf[m];if(t>=0&&m!==MV)r[t]+=coefT[t][m]*v[m];}return r;};
+  const addT=(x,y)=>{const r=new Float64Array(NT);for(let t=0;t<NT;t++)r[t]=x[t]+y[t];return r;};
+  const hs=[],as=[],ls=[],cs=[];for(let i=0;i<nS;i++){if(!setOK[i])continue;if((DATA.kopf[i][4]||0)>=minMpu)hs.push(i);if(coreFits(i,opts.maxMinEn))cs.push(i);ls.push(i);if(armOK[i]&&(opts.armFix===undefined||opts.armFix===i))as.push(i);}
+  const bl=boostIdx<0?[...Array(nB).keys()]:[boostIdx];
+  const free=boostIdx<0; // dann gilt die Booster-Regel
+  const HC=[];for(const h of hs)for(const c of cs){HC.push({h,c,s:addT(dotT(VH[h]),dotT(VC[c])),w:DATA.kopf[h][0]+DATA.core[c][0]});}
+  const AL=[];for(const a of as)for(const l of ls){const k=DATA.beine[l];
+    AL.push({a,l,s:addT(dotT(VA[a]),dotT(VL[l])),w:DATA.arme[a][0]+k[0],wa:DATA.arme[a][0],b:k[3],cap:Math.pow(k[4],DATA.move.p),wl:k[0]});}
+  const BO=bl.map(b=>({b,s:dotT(VB[b]),w:DATA.boost[b][1]}));
+  const P=DATA.move,tMv=tierOf[MV],cmv=tMv>=0?100*wgt[MV]/(cnt[tMv]*Math.max(hi[MV]-lo[MV],1e-9)):0,off=useW?P.o2:(P.o1+DATA.base.move);
+  const wW=useW?DATA.base.wW:0;const limit=maxW>0?maxW:Infinity;
+  const PER_ARM=2000,TOP=10;const minDiff=opts.minDiff||2;
+  const byArm=new Map();let seq=0;const byKey=(x,y)=>(y[0]-x[0])||(x[3]-y[3]);
+  const nHC=HC.length,nAL=AL.length,nBO=BO.length;let count=0;
+  const tv=new Float64Array(NT),base=new Float64Array(NT);
+  const qG=(opts.gut||95)/100;const WP=actv.map(m=>WT[goals[m]]);const sWP=WP.reduce((x,y)=>x+y,0)||1;let lastDisp=0;
+  const keyP=()=>{let s=0,raw=0;for(let t=0;t<NT;t++){const x=tv[t];s+=WP[t]*(x>=100*qG?100:x/qG);raw+=WP[t]*x;}lastDisp=s/sWP;return lastDisp+1e-3*raw/sWP;};
+  // Seite 2: Ziele mit gleicher Punktzahl bilden eine Gruppe. Gruppenwert = Anteil am höchsten baubaren Spielwert (1 = Bestwert).
+  const dots=[...new Set(actv.map(m=>goals[m]))].sort((x,y)=>y-x);
+  const groups=dots.map(d=>actv.map((m,t)=>({m,t})).filter(o=>goals[o.m]===d));
+  const NG=groups.length,need2=new Array(Math.max(NG-1,0)).fill(-Infinity);
+  const groupVal=g=>{let s=0;for(const {m,t} of groups[g]){const d=M[m][3],rg=Math.max(hi[m]-lo[m],1e-9);
+      const raw=(d>0?lo[m]:hi[m])+d*tv[t]*rg/100;s+=d>0?raw/hi[m]:lo[m]/raw;}return s/groups[g].length;};
+  const setDisp=()=>{let s=0;for(const {t} of groups[0])s+=tv[t];lastDisp=s/groups[0].length;};
+  // Rang: zuerst, wie viele Gruppen nacheinander innerhalb der Toleranz liegen, dann der Wert der ersten Gruppe danach
+  const keyR=()=>{setDisp();let g=0,val=groupVal(0);while(g<NG-1&&val>=need2[g]){g++;val=groupVal(g);}return g*10+val;};
+  const keyOf=plateau?keyP:(strict?keyR:()=>tv[0]);
+  if(strict){for(let g=0;g<NG-1;g++){let best=-Infinity;
+    for(let i=0;i<nHC;i++){const hc=HC[i];
+      for(let j=0;j<nAL;j++){const al=AL[j];
+        for(let t=0;t<NT;t++)base[t]=hc.s[t]+al.s[t]+KT[t];
+        const wpart=hc.w+al.w+wW;
+        for(let k=0;k<nBO;k++){const bo=BO[k];if(free&&!boostAllowed(hc.w+al.w,bo.b))continue;const tot=wpart+bo.w;if(tot>limit||tot<minW)continue;
+          for(let t=0;t<NT;t++)tv[t]=base[t]+bo.s[t];
+          if(tMv>=0){const mv=al.b*(P.a-P.k*(P.rl*al.wl+hc.w+al.wa+bo.w)/al.cap)+off;tv[tMv]+=cmv*(mv-lo[MV]);}
+          let ok=true;for(let q=0;q<g;q++)if(groupVal(q)<need2[q]){ok=false;break;}
+          if(ok){const val=groupVal(g);if(val>best)best=val;}
+        }}}
+    need2[g]=best*(1-tol/100)-1e-12;}}
+  for(let i=0;i<nHC;i++){const hc=HC[i];
+    for(let j=0;j<nAL;j++){const al=AL[j];
+      for(let t=0;t<NT;t++)base[t]=hc.s[t]+al.s[t]+KT[t];
+      const wpart=hc.w+al.w+wW;let bestK=-Infinity,bestB=-1,bestZ=0;
+      for(let k=0;k<nBO;k++){const bo=BO[k];
+        if(free&&!boostAllowed(hc.w+al.w,bo.b))continue;
+        {const tot=wpart+bo.w;if(tot>limit||tot<minW)continue;}
+        for(let t=0;t<NT;t++)tv[t]=base[t]+bo.s[t];
+        if(tMv>=0){const wOther=hc.w+al.wa+bo.w;
+          const mv=al.b*(P.a-P.k*(P.rl*al.wl+wOther)/al.cap)+off;tv[tMv]+=cmv*(mv-lo[MV]);}
+        count++;
+        const key=keyOf();
+        if(key>bestK){bestK=key;bestB=bo.b;bestZ=perGoal?lastDisp:tv[0];}
+      }
+      if(bestB>=0){let A=byArm.get(al.a);if(!A)byArm.set(al.a,A={list:[],min:-Infinity}); // bester Booster dieses Rahmens
+        if(bestK>A.min){A.list.push([bestK,bestZ,[hc.h,hc.c,al.a,al.l,bestB],seq++]);
+          if(A.list.length>=2*PER_ARM){A.list.sort(byKey);A.list.length=PER_ARM;A.min=A.list[PER_ARM-1][0];}}}
+    }}
+  const cands=[];for(const A of byArm.values()){A.list.sort(byKey);for(const x of A.list.slice(0,PER_ARM))cands.push(x);}
+  cands.sort(byKey);
+  // Vielfalt: jedes weitere Ergebnis muss sich in mindestens minDiff der 4 Hauptteile von allen gewählten unterscheiden
+  if(opts.raw)return {cands,count,lo,hi,boosterRanking};
+  const out=[];const lim=plateau?(opts.partLimit||0):0;const cntP=[{},{},{},{}];
+  const armMax=lim?Math.min(ARM_MAX,lim):ARM_MAX;
+  for(let r=0;r<cands.length&&out.length<TOP;r++){const t=cands[r][2];
+    if((cntP[2][t[2]]||0)>=armMax||!partsOK(t,out,cntP,lim,minDiff))continue;
+    for(let q=0;q<4;q++)cntP[q][t[q]]=(cntP[q][t[q]]||0)+1;
+    out.push({parts:t,score:cands[r][1],v:evaluate(t[0],t[1],t[2],t[3],t[4],useW),alt:boosterRanking(t)});}
+  function boosterRanking(t){const [h,c,a,l]=t;const lg=DATA.beine[l];
+    const sF=addT(addT(dotT(VH[h]),dotT(VC[c])),addT(dotT(VA[a]),dotT(VL[l])));
+    const wf=DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+lg[0]+wW;const res=[];
+    for(const bo of BO){if(free&&!boostAllowed(frameWeight(h,c,a,l),bo.b))continue;const tot=wf+bo.w;if(tot>limit||tot<minW)continue;
+      for(let q=0;q<NT;q++)tv[q]=sF[q]+KT[q]+bo.s[q];
+      if(tMv>=0){const wOther=DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+bo.w;const mv=lg[3]*(P.a-P.k*(P.rl*lg[0]+wOther)/Math.pow(lg[4],P.p))+off;tv[tMv]+=cmv*(mv-lo[MV]);}
+      const kk=keyOf();res.push([bo.b,perGoal?lastDisp:tv[0],kk]);}
+    res.sort((x,y)=>y[2]-x[2]);return res.slice(0,2);}
+  return {out,count,lo,hi};
+}
+// Vielfalt (Unterschiedliche Teile) und Teile-Limit für Kopf, Core, Beine
+function partsOK(t,out,cntP,lim,minDiff){
+  for(const o of out){let d=0;for(let q=0;q<4;q++)if(o.parts[q]!==t[q])d++;if(d<minDiff)return false;}
+  if(lim)for(const q of [0,1,3])if((cntP[q][t[q]]||0)>=lim)return false;
+  return true;
+}
+// ---------- Arm-Werte zusammen mit anderen Werten ----------
+// Genau EIN Arm-Wert: X-Tabelle (Marksman-Werte, mit dem Nutzer abgestimmt). Verhältnis = Punkte Arm-Wert / höchste Punkte der anderen.
+// Vorschlag = Arm mit dem höchsten Ergebnis bei den anderen Werten, der mindestens X hat; Alternative genauso mit eigenem X.
+function minArm(ratio){return ratio>=4?[80,75]:ratio>=3?[68,71]:ratio>1?[60,68]:ratio===1?[59,55]:ratio>=0.5?[55,59]:ratio>0.3?[55,53]:[53,50];}
+// Mehrere Arm-Werte: Arme nach der Arm-Rechnung (HP usw. der Arme zählt dabei noch nicht), die übrigen Teile nach den anderen Werten.
+function mixSearch(opts){
+  const single=[IDX.mark,IDX.heat,IDX.cd].filter(m=>goals[m]>0);
+  const {useW,maxW,boostIdx,setOK}=opts;const minW=opts.minW||0,minDiff=opts.minDiff||2;
+  const ARM=[IDX.mark,IDX.heat,IDX.cd];
+  const all=bounds(useW,[...Array(nS).keys()].map(a=>armsComplete(a)),null);
+  const wW=useW?DATA.base.wW:0,limit=maxW>0?maxW:Infinity;
+  const list=[];
+  for(let a=0;a<nS;a++){if(!setOK[a]||!armsComplete(a))continue;const v=evaluate(0,0,a,0,0,useW),p={};
+    for(const m of ARM)if(goals[m]>0)p[m]=100*(v[m]-all.lo[m])/Math.max(all.hi[m]-all.lo[m],1e-9);
+    list.push({a,p,s:armScore(p)});}
+  list.sort((x,y)=>y.s-x.s);
+  const full=goals.slice();
+  const inner=(a,mode)=>{ARM.forEach(m=>goals[m]=0);try{return rankSearch({...opts,armFix:a,raw:true,mode:mode||opts.mode});}finally{full.forEach((g,m)=>goals[m]=g);}};
+  const fits=(t,a)=>{const w=frameWeight(t[0],t[1],a,t[3])+DATA.boost[t[4]][1]+wW;return w<=limit&&w>=minW;};
+  const lim=opts.mode==='plateau'?(opts.partLimit||0):0;const armMax=lim?Math.min(ARM_MAX,lim):ARM_MAX;
+  const used=new Set(),out=[],cntP=[{},{},{},{}];let count=0,lo=all.lo,hi=all.hi;
+  let pickBy=null,thr=null;
+  if(single.length===1){const m=single[0];
+    // Ergebnis je Arm bei den anderen Werten (auf allen Seiten gleich gerechnet)
+    for(const x of list){const r=inner(x.a,'weighted');x.o=r.cands.length?r.cands[0][0]:null;x.val=x.p[m];}
+    if(m!==IDX.mark){ // Max Heat / Cooldown: dieselbe gewichtete Rechnung wie Seite 1 (Punkte 1/3/9/27)
+      const others=full.map((g,i)=>g>0&&!ARM.includes(i)?i:-1).filter(i=>i>=0),wo=others.reduce((s,i)=>s+WT[full[i]],0);
+      for(const x of list){if(x.o===null)continue;const r=inner(x.a,'weighted'),t=r.cands[0][2],v=evaluate(t[0],t[1],x.a,t[3],t[4],useW);
+        x.tot=WT[full[m]]*x.val+wo*x.o;x.shown=[m,...others].map(i=>M[i][3]*Math.round(v[i]));}
+      let main=null;
+      pickBy=(t,cand,isAlt)=>{const c=cand.slice().sort((a,b)=>(b.tot-a.tot)||(b.val-a.val));
+        if(!isAlt)return main=c[0]||null;
+        return c.find(x=>x.shown.some((y,i)=>y>main.shown[i]))||null;}; // Alternative: in mind. einem Wert besser
+    }else{
+    const top=Math.max(...full.filter((g,i)=>!ARM.includes(i)));
+    thr=minArm(full[m]/top).map(X=>100*(X-30)/50); // Marksman-Tabelle, X in Prozent
+    pickBy=(t,cand)=>{if(!cand.length)return null;const t2=Math.min(t,Math.max(...cand.map(x=>x.val)));
+      return cand.filter(x=>x.val>=t2-1e-6).sort((a,b)=>(b.o-a.o)||(b.val-a.val))[0];};
+    }
+  }
+  if(single.length>1){ // mehrere Arm-Werte: Arm-Ergebnis und andere Werte gemeinsam, je Wert Gewicht 1/3/9/27
+    const wa=single.reduce((s,m)=>s+WT[full[m]],0),wo=full.reduce((s,g,i)=>s+(g>0&&!ARM.includes(i)?WT[g]:0),0);
+    for(const x of list){const r=inner(x.a,'weighted');x.tot=r.cands.length?(wa*x.s+wo*r.cands[0][0])/(wa+wo):-Infinity;}
+    list.sort((x,y)=>y.tot-x.tot);
+  }
+  while(out.length<10){
+    const free=list.filter(x=>!used.has(x.a)&&(!pickBy||x.o!==null));if(!free.length)break;
+    const first=pickBy?pickBy(thr&&thr[0],free):free[0];used.add(first.a);
+    const r=inner(first.a);count+=r.count;lo=all.lo;hi=all.hi;if(!r.cands.length)continue;
+    let alt=null;
+    const canAlt=q=>r.cands.some(x=>fits(x[2],q.a));
+    if(pickBy)alt=pickBy(thr&&thr[1],free.filter(q=>q.a!==first.a&&canAlt(q)),true);
+    else alt=free.find(q=>q.a!==first.a&&canAlt(q))||null; // mehrere Arm-Werte: nächstbester Arm
+    let n=0;
+    for(const x of r.cands){if(n>=armMax||out.length>=10)break;const t=x[2];
+      if((alt&&!fits(t,alt.a))||!partsOK(t,out,cntP,lim,minDiff))continue;
+      for(let q=0;q<4;q++)cntP[q][t[q]]=(cntP[q][t[q]]||0)+1;n++;
+      out.push({parts:t,altArm:alt?alt.a:null,score:x[1],v:evaluate(t[0],t[1],t[2],t[3],t[4],useW),alt:r.boosterRanking(t)});}
+    if(n&&alt)used.add(alt.a);
+  }
+  return {out,count,lo,hi,mix:true,single:single.length===1};
+}
+// ---------- Arm-Rechnung (nur wenn ausschließlich Marksman / Max Heat / Cooldown angeklickt sind) ----------
+function armOnly(){const ids=[IDX.mark,IDX.heat,IDX.cd];const act=[];goals.forEach((g,m)=>{if(g>0)act.push(m);});return act.length>0&&act.every(m=>ids.includes(m));}
+// Gleiche Punkte: der schwächste Wert zählt 3-mal. Weniger Punkte: dürfen nur abziehen, mit ihren eigenen Punkten.
+function armScore(p){
+  const levels=[...new Set(Object.keys(p).map(m=>goals[m]))].sort((x,y)=>y-x);let note=null,W=0;
+  for(const L of levels){const v=Object.keys(p).filter(m=>goals[m]===L).map(m=>p[m]).sort((x,y)=>x-y);const n=v.length;
+    const g=n===1?v[0]:(2*v[0]+v.reduce((x,y)=>x+y,0))/(n+2);const pts=L*n;
+    if(note===null){note=g;W=pts;continue;}
+    const k=pts;note=(W*note+k*Math.min(g,note))/(W+k);W+=pts;}
+  return note;
+}
+// Alternative: die zwei wichtigsten Werte umgedreht
+function armReversed(v){
+  const ms=[IDX.mark,IDX.heat,IDX.cd].filter(m=>goals[m]>0).sort((x,y)=>goals[y]-goals[x]);
+  if(ms.length<2)return null;
+  let A=ms[0],B=ms[1];
+  if(ms.length===3){const [x,y,z]=ms;
+    if(goals[x]===goals[z]){const o=ms.slice().sort((i,j)=>v[j]-v[i]);A=o[0];B=o[2];}
+    else if(goals[x]>goals[y]&&goals[y]===goals[z])B=v[y]>=v[z]?y:z;}
+  const d=v[A]-v[B];
+  return q=>d>0?q[B]>q[A]:(d<0?q[A]>q[B]:q[A]!==q[B]);
+}
+function armSearch(opts){
+  const {useW,maxW,boostIdx,setOK}=opts;const minW=opts.minW||0,minMpu=opts.minMpu||0;
+  const {lo,hi}=bounds(useW,[...Array(nS).keys()].map(a=>armsComplete(a)),null);
+  const ids=[...Array(nS).keys()].filter(i=>setOK[i]);
+  const hs=ids.filter(h=>(DATA.kopf[h][4]||0)>=minMpu),bl=boostIdx<0?[...Array(nB).keys()]:[boostIdx];
+  const wW=useW?DATA.base.wW:0,limit=maxW>0?maxW:Infinity;let count=0;
+  const fits=(h,c,a,l,b)=>{const w=DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+DATA.beine[l][0]+DATA.boost[b][1]+wW;return w<=limit&&w>=minW;};
+  // Standard-Rahmen (Kopf, Core, Beine Pinkett, sofern erlaubt) + Booster, passend zu allen genannten Armen
+  const frames=arms=>{const res=[];
+    for(const h of hs)for(const c of ids.filter(c=>coreFits(c,opts.maxMinEn)))for(const l of ids){const b=bl.find(b=>(boostIdx>=0||boostAllowed(frameWeight(h,c,arms[0],l),b))&&arms.every(a=>fits(h,c,a,l,b)));if(b===undefined)continue;
+      res.push([h,c,l,b]);return res;}
+    return res;};
+  const list=[];
+  for(const a of ids){if(!armsComplete(a)||!hs.length)continue;count++;
+    if(!frames([a]).length)continue;
+    const v=evaluate(hs[0],ids[0],a,ids[0],bl[0],useW),p={};
+    goals.forEach((g,m)=>{if(g>0)p[m]=100*(v[m]-lo[m])/Math.max(hi[m]-lo[m],1e-9);});
+    list.push({a,p,s:armScore(p)});}
+  list.sort((x,y)=>y.s-x.s);
+  const used=new Set(),out=[];
+  for(const first of list){
+    if(out.length>=10)break;if(used.has(first.a))continue;used.add(first.a);
+    // Gleiche Gewichtspunkte: Alternative = nächstbester Arm; ungleiche: wichtigste Werte umgedreht
+    const am=[IDX.mark,IDX.heat,IDX.cd].filter(m=>goals[m]>0),equal=am.length>1&&am.every(m=>goals[m]===goals[am[0]]);
+    const rev=equal?()=>true:armReversed(first.p);let alt=null,fr=null;
+    if(rev)for(const q of list){if(used.has(q.a)||!rev(q.p))continue;const f=frames([first.a,q.a]);if(f.length){alt=q;fr=f;break;}}
+    if(alt)used.add(alt.a);else fr=frames([first.a]);
+    for(const [h,c,l,b] of [fr[0],fr[0]]){if(out.length>=10)break; // 2 Builds je Arm, ohne erzwungenen Unterschied
+      out.push({parts:[h,c,first.a,l,b],altArm:alt?alt.a:null,armMode:true,score:first.s,v:evaluate(h,c,first.a,l,b,useW),alt:[]});}
+  }
+  return {out,count,lo,hi,armMode:true};
+}
+// ---------- UI ----------
+const fmt=(x)=>Math.round(x).toLocaleString('de-DE');
+const chipsEl=document.getElementById('chips');
+M.forEach((m,i)=>{const b=document.createElement('button');const ex=EXP.has(m[0]);if(ex&&m[0]==='dash'){const c=document.createElement('div');c.className='expcap';c.textContent='for experimental builds';chipsEl.appendChild(c);}b.className='chip'+(ex?' exp':'');b.dataset.w=0;
+  b.innerHTML='<span class="dots"></span><span>'+m[1]+(m[2]?' <small>('+m[2]+')</small>':'')+'</span>';
+  b.onclick=()=>{goals[i]=(goals[i]+1)%5;b.dataset.w=goals[i];b.querySelector('.dots').textContent=goals[i]?'●'.repeat(goals[i]):'';};
+  chipsEl.appendChild(b);if(m[0]==='size'){const w=document.createElement('span');w.className='expw';w.innerHTML='Gewicht von <select id="minW"></select> bis <select id="maxW"></select>';chipsEl.appendChild(w);const h=document.createElement('div');h.className='exphint';h.id='wHint';chipsEl.appendChild(h);}});
+const selB=document.getElementById('selBoost');
+selB.innerHTML='<option value="-1">alle '+nB+' Booster</option>'+DATA.boost.map((b,i)=>'<option value="'+i+'">'+b[0]+'</option>').join('');
+const grid=document.getElementById('setgrid');
+grid.innerHTML=DATA.sets.map((s,i)=>'<label><input type="checkbox" data-i="'+i+'" checked> '+s+'</label>').join('');
+const sumEl=document.getElementById('setSum'),bodyEl=document.getElementById('setBody');const togSets=()=>{bodyEl.hidden=!bodyEl.hidden;sumEl.classList.toggle('open',!bodyEl.hidden);};sumEl.addEventListener('click',togSets);sumEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togSets();}});
+const setSum=()=>{const n=grid.querySelectorAll('input:checked').length;document.getElementById('setSum').textContent='Sets erlauben ('+n+' von '+nS+')';};
+grid.addEventListener('change',setSum);
+document.getElementById('allOn').onclick=()=>{grid.querySelectorAll('input').forEach(x=>x.checked=true);setSum();};
+document.getElementById('allOff').onclick=()=>{grid.querySelectorAll('input').forEach(x=>x.checked=false);setSum();};
+setSum();
+(function(){const f=n=>n.toLocaleString('de-DE');const mnE=document.getElementById('minW'),mxE=document.getElementById('maxW');
+  let lo=0,hi=0;const col=(a,i,fn)=>fn(...a.map(k=>k[i]));
+  lo=col(DATA.kopf,0,Math.min)+col(DATA.core,0,Math.min)+col(DATA.arme,0,Math.min)+col(DATA.beine,0,Math.min)+col(DATA.boost,1,Math.min);
+  hi=col(DATA.kopf,0,Math.max)+col(DATA.core,0,Math.max)+col(DATA.arme,0,Math.max)+col(DATA.beine,0,Math.max)+col(DATA.boost,1,Math.max);
+  const chk=document.getElementById('chkW');
+  const fill=()=>{const add=chk.checked?DATA.base.wW:0;const L=lo+add,H=hi+add;
+    const a=Math.floor(L/10000)*10000,b=Math.ceil(H/10000)*10000;
+    const v1=mnE.value,v2=mxE.value;let o1='<option value="0">egal</option>',o2='<option value="0">egal</option>';
+    for(let x=a;x<=b;x+=10000){const t='<option value="'+x+'">'+f(x)+'</option>';o1+=t;o2+=t;}
+    mnE.innerHTML=o1;mxE.innerHTML=o2;
+    if([...mnE.options].some(o=>o.value===v1))mnE.value=v1;if([...mxE.options].some(o=>o.value===v2))mxE.value=v2;
+    document.getElementById('wHint').textContent='Gesamtgewicht eines Builds: '+f(Math.round(L))+' bis '+f(Math.round(H))+(chk.checked?' (mit Pinkett-Waffen).':' (ohne Waffen).');};
+  chk.addEventListener('change',fill);fill();})();
+const statusEl=document.getElementById('status'),resEl=document.getElementById('results');
+let RADAR=null;
+const RAX=[['move','Move Speed'],['hp','HP'],['en','EN'],['rec','EN Recovery'],['sp','SP'],['mark','Marksman'],['heat','Max Heat'],['cd','Cooldown']];
+function makeRadar(useW){
+  const g=bounds(useW,new Array(nS).fill(true),null);
+  let mn=Infinity,mx=-Infinity;let bw1=Infinity,bw2=-Infinity;DATA.boost.forEach(x=>{if(x[1]<bw1)bw1=x[1];if(x[1]>bw2)bw2=x[1];});
+  for(let h=0;h<nS;h++)for(let c=0;c<nS;c++){const w1=DATA.kopf[h][0]+DATA.core[c][0];
+    for(let a=0;a<nS;a++)for(let l=0;l<nS;l++){const w=w1+DATA.arme[a][0];
+      const lo=moveOf(l,w+bw2,useW),hi=moveOf(l,w+bw1,useW);if(lo<mn)mn=lo;if(hi>mx)mx=hi;}}
+  // Untergrenze auch mit den 8 Boostern, die nicht in der Suche sind (Scorpion-S: HP 40, Storm Mover: EN Drain 71, Dispenser-S: Gewicht 5500)
+  const X={hp:40,drain:71,w:5500};
+  g.lo[IDX.hp]-=Math.max(0,Math.min(...DATA.boost.map(x=>x[2]))-X.hp);
+  g.lo[IDX.rec]-=Math.max(0,X.drain-Math.max(...DATA.boost.map(x=>x[4])));
+  if(X.w>bw2){for(let h=0;h<nS;h++)for(let c=0;c<nS;c++)for(let a=0;a<nS;a++)for(let l=0;l<nS;l++){const v=moveOf(l,DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+X.w,useW);if(v<mn)mn=v;}}
+  g.lo[MV]=mn;g.hi[MV]=mx;
+  const b={},m={};
+  RAX.forEach(([id])=>{const i=IDX[id];b[id]=g.lo[i];m[id]=g.hi[i];});
+  return {b,m};
+}
+function radarSvg(r,v){
+  if(!RADAR)return '';const h=r.parts[0];const N=RAX.length,cx=190,cy=150,R=84;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/N;
+  const pt=(i,f)=>[cx+Math.cos(ang(i))*R*f,cy+Math.sin(ang(i))*R*f];
+  let g='';
+  [0.25,0.5,0.75,1].forEach(f=>{g+='<polygon points="'+RAX.map((_,i)=>pt(i,f).map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--line)" stroke-width="'+(f===1?1.2:0.7)+'"/>';});
+  // Arm-Werte (Marksman, Max Heat, Cooldown) dezent hinterlegt
+  g+='<polygon class="armzone" points="'+[[cx,cy]].concat(['mark','heat','cd'].map(id=>pt(RAX.findIndex(x=>x[0]===id),1))).map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="var(--accent)" fill-opacity="0.14"/>';
+  RAX.forEach((_,i)=>{const p=pt(i,1);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="var(--line)" stroke-width="0.7"/>';});
+  const fr=RAX.map(([id],i)=>{const val=v[IDX[id]];const den=RADAR.m[id]-RADAR.b[id];
+    return den>0?Math.max(0,Math.min(1,(val-RADAR.b[id])/den)):0;});
+  g+='<polygon points="'+fr.map((f,i)=>pt(i,f).map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="var(--cc)" fill-opacity="0.28" stroke="var(--cc)" stroke-width="1.8"/>';
+  fr.forEach((f,i)=>{const p=pt(i,f);g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.6" fill="var(--cc)"/>';});
+  RAX.forEach(([id,lab],i)=>{const p=pt(i,1.16),goal=id!=='mpu'&&goals[IDX[id]]>0;const c=Math.cos(ang(i));
+    const anchor=c>0.15?'start':(c<-0.15?'end':'middle');
+    g+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+3.5).toFixed(1)+'" text-anchor="'+anchor+'" font-size="10.5" '+(goal?'font-weight="700" fill="var(--cc)"':'fill="var(--ink2)"')+'>'+lab+' '+Math.round(fr[i]*100)+'%</text>';});
+  return '<svg class="radar" viewBox="0 0 380 300" role="img" aria-label="Radardiagramm">'+g+'</svg><p class="radarcap">Je Achse: Mitte = niedrigster mit allen Teilen und 22 Boostern baubarer Wert (0 %), Rand = höchster (100 %).</p>';
+}
+// Standard und Alternative nach der Booster-Regel; Alternative nur, wenn sie in den Gewichtsbereich passt
+function ruleBoost(r,h,c,a,l){if(!r.fixed)return null;const ch=boostChoice(h,c,a,l);if(!ch)return null;
+  return ch.filter((b,i)=>{if(i===0)return true;const t=frameWeight(h,c,a,l)+DATA.boost[b][1]+(r.useW?DATA.base.wW:0);return (!r.maxW||t<=r.maxW)&&t>=r.minW;});}
+function boosterHtml(r,ch){if(ch){const sel=Math.min(r.sel||0,ch.length-1);
+    return ch.map((b,i)=>'<button type="button" class="bsel'+(i===sel?' on':'')+'" data-bi="'+i+'">'+(i?'Alternative: ':'')+DATA.boost[b][0]+'</button>').join('');}
+  const a=r.alt||[];if(!a.length)return DATA.boost[r.parts[4]][0];
+  const sel=r.sel||0;
+  return a.map((x,i)=>'<button type="button" class="bsel'+(i===sel?' on':'')+'" data-bi="'+i+'">'+(i+1)+'. '+DATA.boost[x[0]][0]+' <small>('+x[1].toFixed(1)+')</small></button>').join('');}
+function weightClass(r){const [h,c,a,l]=r.parts;const w=DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+DATA.beine[l][0];return w<LIM1?'Leicht':(w<LIM2?'Mittel':'Schwer');}
+// Gesamtbewertung = Durchschnitt der (gerundeten) Prozentwerte aller Achsen im Radardiagramm
+function radarAvg(v){const p=RAX.map(([id])=>{const den=RADAR.m[id]-RADAR.b[id];return den>0?Math.round(100*Math.max(0,Math.min(1,(v[IDX[id]]-RADAR.b[id])/den))):0;});return p.reduce((a,b)=>a+b,0)/p.length;}
+function armHtml(r){const S=DATA.sets;if(r.altArm==null)return S[r.parts[2]];
+  const sel=r.armSel||0;
+  return [S[r.parts[2]],'Alternative: '+S[r.altArm]].map((t,i)=>'<button type="button" class="bsel asel'+(i===sel?' on':'')+'" data-ai="'+i+'">'+t+'</button>').join('');}
+function coreHtml(r,c0,cAlt){const S=DATA.sets;if(cAlt===null)return S[c0];
+ const sel=r.coreSel||0;
+ return [S[c0],'Alternative: '+S[cAlt]+' <small style="font-size:9px;font-weight:400">(Lower Min. EN Req.)</small>'].map((t,i)=>'<button type="button" class="bsel csel'+(i===sel?' on':'')+'" data-ci="'+i+'">'+t+'</button>').join('');}
+function card(r,idx){
+  const S=DATA.sets,h=r.parts[0],c0=r.parts[1],l=r.parts[3],a=r.armSel?r.altArm:r.parts[2];const ch=ruleBoost(r,h,c0,a,l);const sel=r.sel||0;
+  const bI=ch?ch[Math.min(sel,ch.length-1)]:((r.alt&&r.alt[sel])?r.alt[sel][0]:r.parts[4]);
+ const cAlt=altCore(r,h,c0,a,l,bI),c=(r.coreSel&&cAlt!==null)?cAlt:c0;
+ r.shown=[h,c,a,l,bI];
+  const v=evaluate(h,c,a,l,bI,r.useW);const score=radarAvg(v);
+  const same=(h===c&&c===a&&a===l)?' <small style="color:var(--ink2)">(komplettes Set)</small>':'';
+  const st=(id,label,val,unit)=>{const g=goals[IDX[id]]>0;return '<div class="stat'+(g?' goal':'')+'"><span>'+label+(id==='move'?' ≈':'')+'</span><b>'+val+'</b></div>';};
+  const armsMiss=!armsComplete(a);
+  const wc=weightClass({parts:[h,c,a,l]});
+  return '<div class="res '+wc+'" data-i="'+idx+'"><div class="top"><span class="rank">#'+(idx+1)+'</span><span class="cls '+wc+'">'+wc+'</span>'+'<span class="score">'+score.toFixed(1)+' <small>Ø Diagramm</small></span></div>'+
+  '<div class="parts"><div><b>Kopf</b>'+S[h]+'</div><div><b>Core</b>'+coreHtml(r,c0,cAlt)+'</div><div><b>Arme</b>'+armHtml(r)+'</div><div><b>Beine</b>'+S[l]+'</div><div><b>Booster</b>'+boosterHtml(r,ch)+'</div></div>'+
+  '<div class="stats">'+st('move','Move Speed',fmt(v[MV]))+st('hp','HP',fmt(v[IDX.hp]))+st('en','EN',fmt(v[IDX.en]))+st('rec','EN Recovery',fmt(v[IDX.rec]))+st('sp','SP',fmt(v[IDX.sp]))+
+  st('minen','Min. EN Required',DATA.core[c][4])+st('mpu','MPU',DATA.kopf[h][4]==null?'–':DATA.kopf[h][4])+st('weight','Weight',fmt(v[IDX.weight]))+st('size','Size',fmt(v[IDX.size]))+st('dash','Dash Output',fmt(v[IDX.dash]))+st('scan','Scan Range',fmt(v[IDX.scan]))+
+  st('heat','Max Heat',armsMiss?'–':fmt(v[IDX.heat]))+st('cd','Cooldown',armsMiss?'–':fmt(v[IDX.cd]))+st('mark','Marksmanship',armsMiss?'–':fmt(v[IDX.mark]))+'</div>'+radarSvg(r,v)+'</div>';
+}
+// BASE = Stand beim letzten „Beste Builds suchen“. CACHE merkt sich schon berechnete Ergebnisse je Seite und Einstellung.
+let BASE=null,CACHE={},CUR=null,PAGE=0,TIMER=0;
+const val=id=>document.getElementById(id).value;
+const MODES=['weighted','rank','plateau'];
+const pageOpts=p=>p===1?{tol:parseFloat(val('selTol'))||2}:(p===2?{gut:parseFloat(val('selGut'))||95,partLimit:parseInt(val('selLim'),10)||3}:{});
+const pageKey=p=>p+'|'+JSON.stringify(pageOpts(p));
+function compute(p){
+  const now=goals.slice();BASE.goals.forEach((g,i)=>goals[i]=g);
+  const r=search({...BASE.o,...pageOpts(p),mode:MODES[p]});
+  now.forEach((g,i)=>goals[i]=g);
+  r.out.forEach(x=>{x.useW=BASE.o.useW;x.sel=0;x.fixed=BASE.o.boostIdx<0;x.maxW=BASE.o.maxW;x.minW=BASE.o.minW;x.setOK=BASE.o.setOK;x.maxMinEn=BASE.o.maxMinEn;x.goals=BASE.goals;});
+  CACHE[pageKey(p)]=r;return r;
+}
+document.getElementById('go').onclick=()=>{
+  if(!goals.some(g=>g>0)){statusEl.textContent='Bitte mindestens ein Ziel antippen.';return;}
+  const setOK=[...grid.querySelectorAll('input')].map(x=>x.checked);
+  if(!setOK.some(Boolean)){statusEl.textContent='Mindestens ein Set muss erlaubt sein.';return;}
+  clearTimeout(TIMER);BASE=null;TW='';statusEl.textContent='Rechne …';resEl.innerHTML='';
+  const o={useW:document.getElementById('chkW').checked,maxW:parseFloat(val('maxW'))||0,minW:parseFloat(val('minW'))||0,minMpu:parseInt(val('minMpu'),10)||0,minDiff:parseInt(val('selDiv'),10)||1,boostIdx:parseInt(selB.value,10),maxMinEn:parseInt(val('maxMinEn'),10)||0,setOK};
+  const snap=goals.slice();
+  TIMER=setTimeout(()=>{const t0=performance.now();
+    BASE={o,goals:snap};CACHE={};
+    const r1=compute(0);
+    if(!r1.out.length){BASE=null;statusEl.textContent='Keine Kombination erfüllt die Einstellungen (Gewichtsbereich zu eng, Min. MPU zu hoch oder Min. EN Required zu niedrig?).';return;}
+    compute(1);compute(2);
+    const dt=((performance.now()-t0)/1000).toFixed(1);
+    statusEl.textContent=r1.count.toLocaleString('de-DE')+' Kombinationen geprüft (3 Berechnungen) in '+dt+' s';
+    RADAR=makeRadar(o.useW);showPage();},30);
+};
+// Die Einstellungs-Kachel einer Seite erscheint nur auf dieser Seite (Kopie, die Werte bleiben im Original)
+const TILE=[null,'tile2','tile3'];
+function showPage(){
+  if(!BASE)return;clearTimeout(TIMER);
+  const names=['Seite 1: Gewichtet','Seite 2: Strikt','Seite 3: Close enough'];
+  const tabs='<div class="tabs">'+names.map((n,i)=>'<button type="button" class="tab'+(i===PAGE?' on':'')+'" data-p="'+i+'">'+n+'</button>').join('')+'</div>';
+  const r=CACHE[pageKey(PAGE)];CUR=r?r.out:null;
+  const armNote=r&&r.armMode?'<p class="status">Es gilt nur die Arm-Rechnung, ohne Roboterwerte.</p>':(r&&r.mix?'<p class="status">'+(r.single?'Arme: dein Arm-Wert, abgewogen gegen deine anderen Werte.':'Arm-Werte, verrechnet mit deinen anderen Werten.')+'</p>':'');
+  resEl.innerHTML=tabs+'<div id="tileSlot"></div>'+armNote+(r?r.out.map(card).join(''):'<p class="status">Rechne …</p>');
+  if(TILE[PAGE]){const t=document.getElementById(TILE[PAGE]).cloneNode(true);t.removeAttribute('id');
+    t.querySelectorAll('select').forEach(x=>{const id=x.id;x.removeAttribute('id');x.dataset.for=id;x.value=val(id);
+      x.onchange=()=>{document.getElementById(id).value=x.value;showPage();};});
+    document.getElementById('tileSlot').appendChild(t);}
+  TW=r?TW:'';loadFirst();
+ resEl.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{PAGE=parseInt(b.dataset.p,10);showPage();});
+  if(!r)TIMER=setTimeout(()=>{compute(PAGE);showPage();},60);
+}
+resEl.addEventListener('click',e=>{const b=e.target.closest('.bsel');if(!b||!CUR)return;const el=b.closest('.res');const i=parseInt(el.dataset.i,10);const r=CUR[i];
+  if(b.classList.contains('asel'))r.armSel=parseInt(b.dataset.ai,10);else if(b.classList.contains('csel'))r.coreSel=parseInt(b.dataset.ci,10);else r.sel=parseInt(b.dataset.bi,10);el.outerHTML=card(r,i);if(i===0)loadFirst();});
+// ---------- Tweak Your Bot ----------
+// Alle 22 Booster; die 8 zusätzlichen gelten nur hier, nicht für die Suche. [Name,Weight,HP,Size,EN Drain,Dash Output]
+const MB=DATA.boost.map(b=>b.slice(0,6)).concat([["P-Booster",5150,80,1480,50,490],["Booster",5100,81,1450,32,495],["Tomahawk-S",5140,80,1650,49,430],["Storm Mover",5110,50,1570,71,485],["Laser Wing",5190,80,1650,45,488],["Fever Rain",5165,75,1530,47,493],["Scorpion-S",5250,40,1500,45,490],["Dispenser-S",5500,70,1500,33,485]]);
+const MR={};
+function manualEval(h,c,a,l,b,useW){const bv=baseVec(useW),v=new Float64Array(NM),k=MB[b];
+ for(let m=0;m<NM;m++)v[m]=VH[h][m]+VC[c][m]+VA[a][m]+VL[l][m]+bv[m];
+ v[IDX.weight]+=k[1];v[IDX.hp]+=k[2];v[IDX.size]+=k[3];v[IDX.rec]-=k[4];v[IDX.dash]+=k[5];
+ v[MV]=moveOf(l,DATA.kopf[h][0]+DATA.core[c][0]+DATA.arme[a][0]+k[1],useW);return v;}
+const el$=id=>document.getElementById(id);
+// Platz 1 laden, nur wenn er sich geändert hat (eigene Tweaks bleiben sonst erhalten)
+let TW='';
+function loadFirst(){const p=CUR&&CUR[0]&&CUR[0].shown;if(!p||p.join()===TW)return;TW=p.join();
+ ['mH','mC','mA','mL','mB'].forEach((id,i)=>document.getElementById(id).value=String(p[i]));manual();}
+function manual(){
+ if(!el$('man').open)return;
+ const [h,c,a,l,b]=['mH','mC','mA','mL','mB'].map(id=>parseInt(el$(id).value,10)),useW=el$('chkW').checked;
+ el$('mSet').value=(h===c&&c===a&&a===l)?String(h):'-1';
+ const keep=RADAR;RADAR=MR[useW]||(MR[useW]=makeRadar(useW));
+ const v=manualEval(h,c,a,l,b,useW),wc=weightClass({parts:[h,c,a,l]});
+ const st=(label,val)=>'<div class="stat"><span>'+label+'</span><b>'+val+'</b></div>';
+ el$('manOut').innerHTML='<div class="res '+wc+'"><div class="top"><span class="cls '+wc+'">'+wc+'</span><span class="score">'+radarAvg(v).toFixed(1)+' <small>Ø Diagramm</small></span></div><div class="stats" style="margin-top:6px">'+
+  st('Move Speed ≈',fmt(v[MV]))+st('HP',fmt(v[IDX.hp]))+st('EN',fmt(v[IDX.en]))+st('EN Recovery',fmt(v[IDX.rec]))+st('SP',fmt(v[IDX.sp]))+st('Min. EN Required',DATA.core[c][4])+st('MPU',DATA.kopf[h][4])+st('Weight',fmt(v[IDX.weight]))+st('Size',fmt(v[IDX.size]))+st('Dash Output',fmt(v[IDX.dash]))+st('Scan Range',fmt(v[IDX.scan]))+st('Max Heat',fmt(v[IDX.heat]))+st('Cooldown',fmt(v[IDX.cd]))+st('Marksmanship',fmt(v[IDX.mark]))+
+  '</div>'+radarSvg({parts:[h]},v)+'</div>';
+ RADAR=keep;
+}
+(function(){const opt=(arr)=>arr.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+ el$('mSet').innerHTML='<option value="-1">eigene Mischung</option>'+opt(DATA.sets);
+ ['mH','mC','mA','mL'].forEach(id=>el$(id).innerHTML=opt(DATA.sets));
+ el$('mB').innerHTML=opt(MB.map(x=>x[0]));el$('mB').value=String(BI('Maverick'));
+ el$('mSet').onchange=()=>{const i=el$('mSet').value;if(i==='-1')return;['mH','mC','mA','mL'].forEach(id=>el$(id).value=i);manual();};
+ ['mH','mC','mA','mL','mB'].forEach(id=>el$(id).onchange=manual);
+ el$('chkW').addEventListener('change',manual);
+ el$('man').addEventListener('toggle',manual);
+ el$('man').open=window.matchMedia('(min-width:860px)').matches;
+ setTimeout(manual,50);
+})();
+if(typeof module!=='undefined')module.exports={DATA,evaluate,search,goals,IDX,MV,armsComplete,nS,nB};
+</script>
+</body>
+</html>
