@@ -120,6 +120,15 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
 .man .mangrid label:first-child{grid-column:1/-1}
 .man .stats{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:3px 6px}
 .man .radar{max-width:310px;margin-top:0}}
+/* Tweak Your Bot: Kopf, Core | Booster, darunter Beine, Arme */
+.man .mangrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.man .mangrid label{grid-column:auto}
+.man .mangrid label:nth-child(1){grid-column:1/-1;grid-row:1}
+.man .mangrid label:nth-child(2){grid-column:1;grid-row:2}
+.man .mangrid label:nth-child(3){grid-column:2;grid-row:2}
+.man .mangrid label:nth-child(6){grid-column:3;grid-row:2}
+.man .mangrid label:nth-child(5){grid-column:1;grid-row:3}
+.man .mangrid label:nth-child(4){grid-column:2;grid-row:3}
 </style>
 </head>
 <body>
