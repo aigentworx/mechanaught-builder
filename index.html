@@ -135,7 +135,7 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
     <label>Min. MPU
       <select id="minMpu"><option value="0">egal</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
     </label>
-    <label>Min. EN Required höchstens
+    <label>„Min. EN Required“ höchstens
   <select id="maxMinEn"><option value="0">egal</option><option value="437">437</option><option value="605">605</option><option value="773">773</option></select>
   </label>
   <div id="setSum" class="setsum" role="button" tabindex="0">Sets erlauben</div>
@@ -202,7 +202,7 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
   <p><b>2. Nur Max Heat oder Cooldown als Arm-Wert, plus andere Werte</b>Der Arm-Wert wird mit deinen anderen Werten nach Gewichtspunkten verrechnet.</p>
   <p><b>3. Mehrere Arm-Werte mit gleichen Gewichtspunkten</b>Gesucht wird ein ausgeglichener Arm. Andere angeklickte Werte werden mit verrechnet.</p>
   <p><b>4. Mehrere Arm-Werte mit ungleichen Gewichtspunkten</b>Der Arm-Wert mit den meisten Gewichtspunkten zählt am meisten. Andere angeklickte Werte werden mit verrechnet.</p>
- <p><b>Core-Regel</b>Hat ein Core Min. EN Required ab 774, kannst du einen Alternativ-Core mit höchstens 605 antippen: den, der am nächsten an deinen Gewichtspunkten liegt. Die anderen Teile bleiben gleich.</p>
+ <p><b>Core-Regel</b>Hat ein Core „Min. EN Required“ ab 774, kannst du einen Alternativ-Core mit höchstens 605 antippen: den, der am nächsten an deinen Gewichtspunkten liegt. Die anderen Teile bleiben gleich.</p>
 </aside>
 
 <ul class="foot">
@@ -645,7 +645,7 @@ document.getElementById('go').onclick=()=>{
   TIMER=setTimeout(()=>{const t0=performance.now();
     BASE={o,goals:snap};CACHE={};
     const r1=compute(0);
-    if(!r1.out.length){BASE=null;statusEl.textContent='Keine Kombination erfüllt die Einstellungen (Gewichtsbereich zu eng, Min. MPU zu hoch oder Min. EN Required zu niedrig?).';return;}
+    if(!r1.out.length){BASE=null;statusEl.textContent='Keine Kombination erfüllt die Einstellungen (Gewichtsbereich zu eng, Min. MPU zu hoch oder „Min. EN Required“ zu niedrig?).';return;}
     compute(1);compute(2);
     const dt=((performance.now()-t0)/1000).toFixed(1);
     statusEl.textContent=r1.count.toLocaleString('de-DE')+' Kombinationen geprüft (3 Berechnungen) in '+dt+' s';

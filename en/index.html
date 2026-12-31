@@ -135,7 +135,7 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
     <label>Min. MPU
       <select id="minMpu"><option value="0">any</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
     </label>
-    <label>Max. Min. EN Required
+    <label>Max. “Min. EN Required”
   <select id="maxMinEn"><option value="0">any</option><option value="437">437</option><option value="605">605</option><option value="773">773</option></select>
   </label>
   <div id="setSum" class="setsum" role="button" tabindex="0">Allowed sets</div>
@@ -202,7 +202,7 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
   <p><b>2. Only Max Heat or Cooldown as arm stat, plus other stats</b>The arm stat is combined with your other stats by weight points.</p>
   <p><b>3. Several arm stats with equal weight points</b>A balanced arm is chosen. Other selected stats are factored in.</p>
   <p><b>4. Several arm stats with different weight points</b>The arm stat with the most weight points counts most. Other selected stats are factored in.</p>
- <p><b>Core rule</b>If a core has Min. EN Required of 774 or more, you can tap an alternative core with at most 605: the one closest to your weight points. The other parts stay the same.</p>
+ <p><b>Core rule</b>If a core has “Min. EN Required” of 774 or more, you can tap an alternative core with at most 605: the one closest to your weight points. The other parts stay the same.</p>
 </aside>
 
 <ul class="foot">
@@ -645,7 +645,7 @@ document.getElementById('go').onclick=()=>{
   TIMER=setTimeout(()=>{const t0=performance.now();
     BASE={o,goals:snap};CACHE={};
     const r1=compute(0);
-    if(!r1.out.length){BASE=null;statusEl.textContent='No combination matches the settings (weight range too narrow, Min. MPU too high or Min. EN Required too low?).';return;}
+    if(!r1.out.length){BASE=null;statusEl.textContent='No combination matches the settings (weight range too narrow, Min. MPU too high or “Min. EN Required” too low?).';return;}
     compute(1);compute(2);
     const dt=((performance.now()-t0)/1000).toFixed(1);
     statusEl.textContent=r1.count.toLocaleString('en-US')+' combinations checked (3 calculations) in '+dt+' s';
