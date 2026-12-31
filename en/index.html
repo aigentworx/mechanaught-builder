@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:14px;line-height:1.35}
-.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 28px}
+.wrap{max-width:1260px;margin:0 auto;padding:12px 14px 28px}
 h1{font-family:var(--font-d);font-size:26px;margin:0 0 2px;font-weight:700}
 .sub{color:var(--ink2);font-size:13px;margin-bottom:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
@@ -103,7 +103,7 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
 .how p{margin:0 0 8px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .how{color:#ff8a80}}
 :root[data-theme="dark"] .how{color:#ff8a80}
-@media (min-width:1500px){.how{position:absolute;left:100%;top:64px;margin:0;width:calc((100vw - 1100px)/2 - 16px);max-width:260px}}
+@media (min-width:1660px){.how{position:absolute;left:100%;top:64px;margin:0;width:calc((100vw - 1260px)/2 - 16px);max-width:260px}}
 .cols{display:flex;flex-direction:column}
 .man{margin-bottom:10px}
 .man summary{font-size:16px}
@@ -112,9 +112,14 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
 .mangrid select{width:100%}
 .mangrid .full{grid-column:1/-1}
 .man .res{margin:0}
-@media (min-width:960px){.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (min-width:960px){.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
 .cols>#results{grid-column:1;grid-row:1}
-.cols>.man{grid-column:2;grid-row:1;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}}
+.cols>.man{grid-column:2;grid-row:1;position:sticky;top:8px}
+.man .mangrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;margin:6px 0}
+.man .mangrid .full{grid-column:auto}
+.man .mangrid label:first-child{grid-column:1/-1}
+.man .stats{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:3px 6px}
+.man .radar{max-width:310px;margin-top:0}}
 </style>
 </head>
 <body>
@@ -708,6 +713,13 @@ function manual(){
  el$('chkW').addEventListener('change',manual);
  el$('man').addEventListener('toggle',manual);
  el$('man').open=window.matchMedia('(min-width:960px)').matches;
+ // Kein eigenes Scrollen: ist die Kachel höher als das Fenster, läuft sie mit der Seite mit, bis ihr Ende sichtbar ist
+ const stick=()=>{el$('man').style.top=Math.min(8,innerHeight-el$('man').offsetHeight-8)+'px';};
+ if(window.ResizeObserver)new ResizeObserver(stick).observe(el$('man'));addEventListener('resize',stick);
+ // Kachel beginnt auf gleicher Höhe wie das erste Ergebnis (unter Seiten-Reitern und Zusatzeinstellungen)
+ const align=()=>{const r=resEl.querySelector('.res'),wide=matchMedia('(min-width:960px)').matches;
+  el$('man').style.marginTop=(wide&&r?Math.round(r.getBoundingClientRect().top-resEl.getBoundingClientRect().top):0)+'px';};
+ new MutationObserver(align).observe(resEl,{childList:true,subtree:true});addEventListener('resize',align);
  setTimeout(manual,50);
 })();
 // ---------- Sprache umschalten (Auswahl bleibt erhalten) ----------
