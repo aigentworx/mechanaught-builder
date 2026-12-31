@@ -116,6 +116,7 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
 <body>
 <div class="wrap">
 <noscript><div class="card" style="border-color:#c33;color:#c33"><b>Diese Seite braucht JavaScript.</b> In der Drive-Vorschau funktioniert sie nicht. Bitte die Datei herunterladen und im Browser öffnen, oder den Claude-Artefakt-Link benutzen.</div></noscript>
+<button type="button" id="langBtn" class="small" style="float:right;font-size:13px;padding:6px 14px">English</button>
 <h1>Mechanaught-Builder</h1>
 <div class="sub">Ziele antippen: 1 bis 4 Gewichtspunkte, 5. Tipp = aus. Es gibt drei Seiten mit je 10 Ergebnissen: Seite 1 rechnet die Gewichtspunkte als Gewicht (1, 3, 9, 27) in einem Gesamtscore, Seite 2 wertet strikt nach Gewichtspunkten (mehr Gewichtspunkte schlagen immer weniger Gewichtspunkte), Seite 3 rechnet wie Seite 1, lässt aber jedes Ziel ab „Close enough“ als voll erfüllt zählen.</div>
 
@@ -704,6 +705,19 @@ function manual(){
  el$('man').addEventListener('toggle',manual);
  el$('man').open=window.matchMedia('(min-width:860px)').matches;
  setTimeout(manual,50);
+})();
+// ---------- Sprache umschalten (Auswahl bleibt erhalten) ----------
+(function(){const KEY='mbState',IDS=['selBoost','minMpu','maxMinEn','selDiv','minW','maxW','selTol','selGut','selLim'];
+ const el=id=>document.getElementById(id);
+ el('langBtn').onclick=()=>{try{sessionStorage.setItem(KEY,JSON.stringify({g:goals,w:el('chkW').checked,v:IDS.map(id=>el(id).value),s:[...grid.querySelectorAll('input')].map(x=>x.checked),r:!!BASE,p:PAGE}));}catch(e){}
+  location.href='en/';};
+ let st=null;try{st=JSON.parse(sessionStorage.getItem(KEY));sessionStorage.removeItem(KEY);}catch(e){}
+ if(!st)return;
+ [...chipsEl.querySelectorAll('.chip')].forEach((b,i)=>{for(let k=0;k<st.g[i];k++)b.click();});
+ el('chkW').checked=st.w;el('chkW').dispatchEvent(new Event('change'));
+ IDS.forEach((id,i)=>el(id).value=st.v[i]);
+ grid.querySelectorAll('input').forEach((x,i)=>x.checked=st.s[i]);setSum();
+ if(st.r){PAGE=st.p;el('go').click();}
 })();
 if(typeof module!=='undefined')module.exports={DATA,evaluate,search,goals,IDX,MV,armsComplete,nS,nB};
 </script>
