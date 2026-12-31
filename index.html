@@ -718,7 +718,8 @@ function manual(){
  if(window.ResizeObserver)new ResizeObserver(stick).observe(el$('man'));addEventListener('resize',stick);
  // Kachel beginnt auf gleicher Höhe wie das erste Ergebnis (unter Seiten-Reitern und Zusatzeinstellungen)
  const align=()=>{const r=resEl.querySelector('.res'),wide=matchMedia('(min-width:960px)').matches;
-  el$('man').style.marginTop=(wide&&r?Math.round(r.getBoundingClientRect().top-resEl.getBoundingClientRect().top):0)+'px';};
+  if(wide&&!r)return; // während der Berechnung bleibt die Kachel, wo sie ist
+  el$('man').style.marginTop=(wide?Math.round(r.getBoundingClientRect().top-resEl.getBoundingClientRect().top):0)+'px';};
  new MutationObserver(align).observe(resEl,{childList:true,subtree:true});addEventListener('resize',align);
  setTimeout(manual,50);
 })();
