@@ -641,24 +641,48 @@ function compute(p){
   const now=goals.slice();BASE.goals.forEach((g,i)=>goals[i]=g);
   const r=search({...BASE.o,...pageOpts(p),mode:MODES[p]});
   now.forEach((g,i)=>goals[i]=g);
+  return store(pageKey(p),r);
+}
+function store(key,r){
   r.out.forEach(x=>{x.useW=BASE.o.useW;x.sel=0;x.fixed=BASE.o.boostIdx<0;x.maxW=BASE.o.maxW;x.minW=BASE.o.minW;x.setOK=BASE.o.setOK;x.maxMinEn=BASE.o.maxMinEn;x.goals=BASE.goals;});
-  CACHE[pageKey(p)]=r;return r;
+  CACHE[key]=r;return r;
+}
+// Die übrigen Seiten rechnen im Hintergrund (Web Worker), damit die erste Seite sofort da ist und bedienbar bleibt
+const SRC=document.currentScript?document.currentScript.textContent:'';
+let WORKER=null,PENDING={};
+function stopBackground(){if(WORKER)WORKER.terminate();WORKER=null;PENDING={};}
+function background(pages,done){
+  stopBackground();
+  const later=()=>{WORKER=null;PENDING={};done();};
+  try{
+    const code=SRC.slice(0,SRC.indexOf('// ---------- UI ----------'))+'\nonmessage=e=>{e.data.goals.forEach((g,i)=>goals[i]=g);postMessage({key:e.data.key,r:search(e.data.o)});};';
+    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    WORKER=new Worker(url);
+    let open=pages.length;
+    WORKER.onmessage=e=>{const {key,r}=e.data;delete PENDING[key];store(key,r);
+      if(pageKey(PAGE)===key)showPage();
+      if(!--open){stopBackground();done();}};
+    WORKER.onerror=()=>{stopBackground();done();showPage();};
+    pages.forEach(p=>{const key=pageKey(p);PENDING[key]=true;WORKER.postMessage({key,goals:BASE.goals,o:{...BASE.o,...pageOpts(p),mode:MODES[p]}});});
+  }catch(e){later();}
 }
 document.getElementById('go').onclick=()=>{
   if(!goals.some(g=>g>0)){statusEl.textContent='Please tap at least one goal.';return;}
   const setOK=[...grid.querySelectorAll('input')].map(x=>x.checked);
   if(!setOK.some(Boolean)){statusEl.textContent='At least one set must be allowed.';return;}
-  clearTimeout(TIMER);BASE=null;TW='';statusEl.textContent='Calculating …';resEl.innerHTML='';
+  clearTimeout(TIMER);stopBackground();BASE=null;TW='';statusEl.textContent='Calculating …';resEl.innerHTML='';
   const o={useW:document.getElementById('chkW').checked,maxW:parseFloat(val('maxW'))||0,minW:parseFloat(val('minW'))||0,minMpu:parseInt(val('minMpu'),10)||0,minDiff:parseInt(val('selDiv'),10)||1,boostIdx:parseInt(selB.value,10),maxMinEn:parseInt(val('maxMinEn'),10)||0,setOK};
   const snap=goals.slice();
   TIMER=setTimeout(()=>{const t0=performance.now();
     BASE={o,goals:snap};CACHE={};
-    const r1=compute(0);
+    const r1=compute(PAGE);
     if(!r1.out.length){BASE=null;statusEl.textContent='No combination matches the settings (weight range too narrow, Min. MPU too high or “Min. EN Required” too low?).';return;}
-    compute(1);compute(2);
     const dt=((performance.now()-t0)/1000).toFixed(1);
-    statusEl.textContent=r1.count.toLocaleString('en-US')+' combinations checked (3 calculations) in '+dt+' s';
-    RADAR=makeRadar(o.useW);showPage();},30);
+    const done=r1.count.toLocaleString('en-US')+' combinations checked in '+dt+' s';
+    statusEl.textContent=done+' · Still loading the other pages …';
+    RADAR=makeRadar(o.useW);
+    background([0,1,2].filter(p=>p!==PAGE),()=>{statusEl.textContent=done;});
+    showPage();},30);
 };
 // Die Einstellungs-Kachel einer Seite erscheint nur auf dieser Seite (Kopie, die Werte bleiben im Original)
 const TILE=[null,'tile2','tile3'];
@@ -675,7 +699,7 @@ function showPage(){
     document.getElementById('tileSlot').appendChild(t);}
   TW=r?TW:'';loadFirst();
  resEl.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{PAGE=parseInt(b.dataset.p,10);showPage();});
-  if(!r)TIMER=setTimeout(()=>{compute(PAGE);showPage();},60);
+  if(!r&&!PENDING[pageKey(PAGE)])TIMER=setTimeout(()=>{compute(PAGE);showPage();},60);
 }
 resEl.addEventListener('click',e=>{const b=e.target.closest('.bsel');if(!b||!CUR)return;const el=b.closest('.res');const i=parseInt(el.dataset.i,10);const r=CUR[i];
   if(b.classList.contains('asel'))r.armSel=parseInt(b.dataset.ai,10);else if(b.classList.contains('csel'))r.coreSel=parseInt(b.dataset.ci,10);else r.sel=parseInt(b.dataset.bi,10);el.outerHTML=card(r,i);if(i===0)loadFirst();});
